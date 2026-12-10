@@ -59,7 +59,7 @@ def executor_names():
     return sorted(d.parent.name for d in Path(".").glob("*/container") if d.is_dir())
 
 
-def build_executor(name, config):
+def build_executor(name, config, no_cache=False):
     """Builds ./<name>/container, tagged <registry>/<prefix>-<name>. Returns True on success."""
     container_dir = Path(name) / "container"
     if not container_dir.is_dir():
@@ -67,8 +67,9 @@ def build_executor(name, config):
         return False
 
     tag = image_tag(name, config)
+    cache_args = ["--no-cache"] if no_cache else []
     print(f"## building {tag} from {container_dir}")
-    result = subprocess.run([container_runtime(), "build", "-t", tag, "."], cwd=container_dir)
+    result = subprocess.run([container_runtime(), "build", *cache_args, "-t", tag, "."], cwd=container_dir)
     return result.returncode == 0
 
 
@@ -228,13 +229,13 @@ def cmd_executor_build(args):
         print("cannot use --all together with a name", file=sys.stderr)
         sys.exit(2)
     if not args.all and not args.name:
-        print("usage: cli.py executor build --all | <name>", file=sys.stderr)
+        print("usage: cli.py executor build [--no-cache] --all | <name>", file=sys.stderr)
         sys.exit(2)
 
     config = load_config()
 
     if args.name:
-        if not build_executor(args.name, config):
+        if not build_executor(args.name, config, args.no_cache):
             sys.exit(1)
         return
 
@@ -243,7 +244,7 @@ def cmd_executor_build(args):
         print("no executors found in the current directory")
         return
 
-    failed = [name for name in names if not build_executor(name, config)]
+    failed = [name for name in names if not build_executor(name, config, args.no_cache)]
 
     print()
     print(f"{len(names) - len(failed)}/{len(names)} built")

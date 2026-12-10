@@ -56,6 +56,9 @@ def main():
     executor_build_parser.add_argument(
         "--all", action="store_true", help="build every executor directory in the current directory"
     )
+    executor_build_parser.add_argument(
+        "--no-cache", action="store_true", help="do not use the build cache (passes --no-cache to docker/podman build)"
+    )
 
     executor_push_parser = executor_subparsers.add_parser(
         "push", help="push one built executor image, or every executor in the current directory"

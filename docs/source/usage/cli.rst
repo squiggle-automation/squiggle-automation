@@ -114,8 +114,8 @@ Building executors
 
 .. code-block:: shell
 
-   sqg executor build --all
-   sqg executor build <name>
+   sqg executor build [--no-cache] --all
+   sqg executor build [--no-cache] <name>
    sqg executor test --all
    sqg executor test <name> [<case>]
    sqg executor push [--dry-run] --all
@@ -124,6 +124,7 @@ Building executors
 These operate on executor directories in the **current working directory** - ``<name>`` must be a subdirectory right there.
 
 ``build`` runs a plain ``docker/podman build`` on ``<name>/container``, tagged ``executor-<name>``.
+With ``--no-cache``, ``--no-cache`` is passed on to ``docker/podman build``, so every layer is rebuilt (e.g. to pick up new upstream package versions).
 
 ``test`` runs each fixture under ``<name>/tests/<case>/`` against the already-built image and verifies the result - see :doc:`executors` for the fixture format.
 It assumes the image is already built and that the test environment is ready - it does not build anything or manage that environment - see :doc:`executors`'s Testing section and ``just testenv-up`` for how this repo provides it.
