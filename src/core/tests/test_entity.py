@@ -87,6 +87,22 @@ class EntityOverviewViewTests(EntityTestCase):
         self.assertEqual(empty.count_waiting, 0)
         self.assertEqual(empty.count_disabled, 0)
 
+    def test_state_badges_with_zero_count_are_rendered_lighter(self):
+        Entity.objects.create(
+            entitytype=self.entitytype, project=self.project, data={"address": "1.1.1.1"}, state=Entity.STATE_ENABLED
+        )
+
+        r = self.client.get(reverse("core:entities", kwargs={"project": self.project.pk}))
+        self.assertEqual(r.status_code, 200)
+
+        # non-zero count: regular color
+        self.assertContains(r, 'class="badge bg-success">Active: 1</span>', html=False)
+        # zero counts: lighter "subtle" variant
+        self.assertContains(r, 'class="badge bg-warning-subtle text-warning-emphasis">Waiting: 0</span>', html=False)
+        self.assertContains(
+            r, 'class="badge bg-secondary-subtle text-secondary-emphasis">Disabled: 0</span>', html=False
+        )
+
 
 class EntityListViewTests(EntityTestCase):
     def test_unknown_entitytype_is_404(self):

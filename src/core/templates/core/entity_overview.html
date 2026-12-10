@@ -21,9 +21,10 @@
                         <td scope="row">{{ entitytype.name }}</td>
                         <td>
                             <span class="badge bg-primary">{% trans "Total" %}: {{ entitytype.count }}</span>
-                            <span class="badge bg-success">{% trans "Active" %}: {{ entitytype.count_active }}</span>
-                            <span class="badge bg-warning text-dark">{% trans "Waiting" %}: {{ entitytype.count_waiting }}</span>
-                            <span class="badge bg-secondary">{% trans "Disabled" %}: {{ entitytype.count_disabled }}</span>
+                            {# zero counts use the lighter "subtle" variant of the same color #}
+                            <span class="badge {% if entitytype.count_active %}bg-success{% else %}bg-success-subtle text-success-emphasis{% endif %}">{% trans "Active" %}: {{ entitytype.count_active }}</span>
+                            <span class="badge {% if entitytype.count_waiting %}bg-warning text-dark{% else %}bg-warning-subtle text-warning-emphasis{% endif %}">{% trans "Waiting" %}: {{ entitytype.count_waiting }}</span>
+                            <span class="badge {% if entitytype.count_disabled %}bg-secondary{% else %}bg-secondary-subtle text-secondary-emphasis{% endif %}">{% trans "Disabled" %}: {{ entitytype.count_disabled }}</span>
                         </td>
                         <td>
                             <a class="btn btn-sm btn-outline-primary me-1" href="{% url "core:entity-list" active_project.pk entitytype.name %}">
